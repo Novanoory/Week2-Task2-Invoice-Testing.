@@ -93,5 +93,69 @@ describe("calculateInvoice", () => {
 
         expect(result.total).toBe(1000000000);
     });
+    
+
+    //Extra Cases
+    //Test:9 (if 100% discount)
+    it("should handle 100% discount", () =>{
+        const items = [{
+            price:500, quantity:2 
+        }];
+
+        const result = calculateInvoice(items, 100, 2);
+        
+        expect(result.subtotal).toBe(1000);
+        expect(result.discountAmount).toBe(1000);
+        expect(result.taxAmount).toBe(0);
+        expect(result.total).toBe(0);
+
+    })
+
+     //Test:10 (Zero tax and zero discount)
+      it("should handle zero discount and zero tax", () => {
+    const items = [{ price: 200, quantity: 2 }];
+
+    const result = calculateInvoice(items, 0, 0);
+
+    expect(result.subtotal).toBe(400);
+    expect(result.total).toBe(400);
+   });
+
+     //test:11 (reject negative quantity)
+     it("reject negative quantity", ()=>{
+        const items = [{
+            price:200, quantity: -2
+        }];
+      
+        expect(()=>calculateInvoice(items, 0 , 0))
+        .toThrow("Quantity must be greater than zero")
+     })
+
+    //test:12 (reject invalid price)
+    it("reject invalid price", ()=>{
+        const items = [{
+            price:NaN, quantity:2
+        }];
+
+        expect(()=>calculateInvoice(items, 0 , 0))
+        .toThrow("Price cannot be negative or invalid")
+    })
+
+    //test:13 (handle multiple product correctly)
+    it("handle multiple product", ()=>{
+        const items = [
+            { price:100, quantity:2},
+            { price:200 , quantity:1},
+            {price:50, quantity:4}
+        ]
+        const result = calculateInvoice(items, 10, 5);
+        expect(result.subtotal).toBe(600);
+        expect(result.discountAmount).toBe(60);
+        expect(result.taxAmount).toBe(27);
+        expect(result.total).toBe(567);
+    })
+  
+    
 
 });
+
